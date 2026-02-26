@@ -1,0 +1,172 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "89ebe5fc-4510-43c4-a6db-15fb38a8fb9d",
+      "name": "When chat message received",
+      "webhookId": "7bff4e47-c37b-462f-acf0-2ac08438e123"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You have access to an HTTP tool.\nWhen the user asks for latest news, you MUST call the HTTP Request tool to fetch data.\nDo not say you cannot browse the internet.\nWhen you generate the final answer, you MUST send it using the Gmail tool."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "aa37494e-15ab-4a8b-80f6-f1120e672067",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        208
+      ],
+      "id": "422cd262-e5b1-4b11-a651-fb41314cad9c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/top-headlines?country=us&category=business&apiKey=846d146512884a66a2ae8c8c02fc095b",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        368,
+        208
+      ],
+      "id": "426469a9-4385-49a8-a01d-4ff55b8fb47f",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        288
+      ],
+      "id": "cf293c07-b89f-4083-bafc-7d985739af4f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EjGJ7sE0XF33bYiO",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "naumanahmedkhan25@gmail.com",
+        "subject": "Top 5 AI News",
+        "message": "={{  $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        80
+      ],
+      "id": "b8f83a85-7e90-4f66-8e61-7d3db37afec0",
+      "name": "Send a message",
+      "webhookId": "3143b3e5-3a01-4319-9920-df0e6d296383",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "slf5EAdj0B9DXPtw",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f7413625-00db-4015-80a7-0099e5d3538f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8ac31f186a6ebd5a1981018ad8ea75685c7882b9dd03621e7bc7670afa86b74d"
+  },
+  "id": "HSTiHzyLwRistlUf",
+  "tags": []
+}
